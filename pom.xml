@@ -60,6 +60,9 @@
                 <addDefaultSpecificationEntries>true</addDefaultSpecificationEntries>
               </manifest>
             </archive>
+            <instructions>
+              <_noimportjava>true</_noimportjava>
+            </instructions>
           </configuration>
         </plugin>
       </plugins>

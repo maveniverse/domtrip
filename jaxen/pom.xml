@@ -53,7 +53,6 @@
           <instructions>
             <Bundle-SymbolicName>eu.maveniverse.domtrip.jaxen</Bundle-SymbolicName>
             <Export-Package>eu.maveniverse.domtrip.jaxen.*;version="${version_cleanup;${project.version}}"</Export-Package>
-            <_noimportjava>true</_noimportjava>
           </instructions>
         </configuration>
       </plugin>

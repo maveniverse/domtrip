@@ -47,7 +47,6 @@
           <instructions>
             <Bundle-SymbolicName>eu.maveniverse.domtrip.maven</Bundle-SymbolicName>
             <Export-Package>eu.maveniverse.domtrip.maven.*;version="${version_cleanup;${project.version}}"</Export-Package>
-            <_noimportjava>true</_noimportjava>
           </instructions>
         </configuration>
       </plugin>

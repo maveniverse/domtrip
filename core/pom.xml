@@ -65,7 +65,6 @@
           <instructions>
             <Bundle-SymbolicName>eu.maveniverse.domtrip</Bundle-SymbolicName>
             <Export-Package>eu.maveniverse.domtrip.*;version="${version_cleanup;${project.version}}"</Export-Package>
-            <_noimportjava>true</_noimportjava>
           </instructions>
         </configuration>
       </plugin>

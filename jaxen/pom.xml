@@ -18,6 +18,7 @@
   </parent>
 
   <artifactId>domtrip-jaxen</artifactId>
+  <packaging>bundle</packaging>
   <name>${project.groupId}:${project.artifactId}</name>
   <description>Full XPath 1.0 support for DomTrip via Jaxen</description>
 
@@ -44,6 +45,17 @@
 
   <build>
     <plugins>
+      <plugin>
+        <groupId>org.apache.felix</groupId>
+        <artifactId>maven-bundle-plugin</artifactId>
+        <extensions>true</extensions>
+        <configuration>
+          <instructions>
+            <Bundle-SymbolicName>eu.maveniverse.domtrip.jaxen</Bundle-SymbolicName>
+            <Export-Package>eu.maveniverse.domtrip.jaxen.*;version="${version_cleanup;${project.version}}"</Export-Package>
+          </instructions>
+        </configuration>
+      </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>

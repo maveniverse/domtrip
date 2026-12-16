@@ -52,7 +52,6 @@
           <groupId>org.apache.felix</groupId>
           <artifactId>maven-bundle-plugin</artifactId>
           <version>6.2.0</version>
-          <extensions>true</extensions>
           <configuration>
             <archive>
               <manifest>

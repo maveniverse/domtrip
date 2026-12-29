@@ -2791,7 +2791,9 @@ public class PomEditor extends AbstractMavenEditor {
             /**
              * Updates or inserts a dependency in the plugin's {@code <dependencies>} list.
              *
-             * <p>If the dependency already exists (matched by GATC), its version is updated in place.
+             * <p>If the dependency already exists (matched by GATC), its version is updated. If the version is a
+             * property reference (${...}), the property value is updated instead; if that property is not defined
+             * in the project (or profile) being edited, nothing is changed and {@code false} is returned.
              * If {@code upsert} is {@code true} and the dependency does not exist, it is created.</p>
              *
              * @param upsert      whether to create the dependency if it does not exist
@@ -2816,10 +2818,8 @@ public class PomEditor extends AbstractMavenEditor {
                     return true;
                 }
                 if (dep != null) {
-                    java.util.Optional<Element> version = dep.childElement(VERSION);
-                    if (version.isPresent()) {
-                        version.get().textContent(coordinates.version());
-                        return true;
+                    if (dep.childElement(VERSION).isPresent()) {
+                        return updateVersionElement(dep, coordinates.version());
                     }
                     if (upsert && coordinates.version() != null) {
                         insertMavenElement(dep, VERSION, coordinates.version());

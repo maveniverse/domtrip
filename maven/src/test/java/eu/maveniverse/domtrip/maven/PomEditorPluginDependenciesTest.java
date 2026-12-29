@@ -804,4 +804,85 @@ class PomEditorPluginDependenciesTest {
         PomEditor.Plugins.PluginDependencies pd = editor.plugins().pluginDependencies(false, plugin);
         assertNotNull(pd, "Plugin without <groupId> should be found via predicatePluginGA()");
     }
+
+    // -------------------------------------------------------------------------
+    // updateDependency with ${property} versions
+    // -------------------------------------------------------------------------
+
+    private static final String PROPERTY_POM = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <project>
+              <properties>
+                <asm.version>3.3.1</asm.version>
+              </properties>
+              <build>
+                <plugins>
+                  <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <dependencies>
+                      <dependency>
+                        <groupId>asm</groupId>
+                        <artifactId>asm</artifactId>
+                        <version>${asm.version}</version>
+                      </dependency>
+                    </dependencies>
+                  </plugin>
+                </plugins>
+              </build>
+            </project>
+            """;
+
+    private static final Coordinates COMPILER_PLUGIN =
+            Coordinates.of("org.apache.maven.plugins", "maven-compiler-plugin", null);
+
+    private static final Coordinates NEW_ASM = Coordinates.of("asm", "asm", "3.3.2");
+
+    @Test
+    void testPluginDependencies_updatePropertyVersion() throws DomTripException {
+        PomEditor editor = editorOf(PROPERTY_POM);
+
+        assertTrue(editor.plugins().pluginDependencies(false, COMPILER_PLUGIN).updateDependency(false, NEW_ASM));
+
+        assertEquals(PROPERTY_POM.replace("3.3.1", "3.3.2"), editor.toXml());
+    }
+
+    @Test
+    void testManagedPluginDependencies_updatePropertyVersion() throws DomTripException {
+        String pom = PROPERTY_POM
+                .replace("<plugins>", "<pluginManagement><plugins>")
+                .replace("</plugins>", "</plugins></pluginManagement>");
+        PomEditor editor = editorOf(pom);
+
+        assertTrue(editor.plugins()
+                .managedPluginDependencies(false, COMPILER_PLUGIN)
+                .updateDependency(false, NEW_ASM));
+
+        assertEquals(pom.replace("3.3.1", "3.3.2"), editor.toXml());
+    }
+
+    @Test
+    void testPluginDependencies_updatePropertyVersionInProfile() throws DomTripException {
+        String pom = PROPERTY_POM
+                .replace("<project>", "<project><profiles><profile><id>release</id>")
+                .replace("</project>", "</profile></profiles></project>");
+        PomEditor editor = editorOf(pom);
+
+        assertTrue(editor.plugins()
+                .forProfile("release")
+                .pluginDependencies(false, COMPILER_PLUGIN)
+                .updateDependency(false, NEW_ASM));
+
+        assertEquals(pom.replace("3.3.1", "3.3.2"), editor.toXml());
+    }
+
+    @Test
+    void testPluginDependencies_updateUndefinedPropertyLeavesPomUntouched() throws DomTripException {
+        String pom = PROPERTY_POM.replace("<asm.version>3.3.1</asm.version>", "<other>1</other>");
+        PomEditor editor = editorOf(pom);
+
+        assertFalse(editor.plugins().pluginDependencies(false, COMPILER_PLUGIN).updateDependency(true, NEW_ASM));
+
+        assertEquals(pom, editor.toXml());
+    }
 }

@@ -2501,4 +2501,41 @@ class PomEditorTest {
         // No property key derived from the compound expression must appear
         assertFalse(xml.contains("revision}${changelist"), "Compound expression must not remain in the POM");
     }
+
+    private static final String POM_WITH_PARENT = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <project xmlns="http://maven.apache.org/POM/4.0.0">
+              <modelVersion>4.0.0</modelVersion>
+              <parent>
+                <groupId>org.example</groupId>
+                <artifactId>old-parent</artifactId>
+                <version>1.0</version>
+                <relativePath/>
+              </parent>
+              <artifactId>child</artifactId>
+            </project>
+            """;
+
+    private static final String POM_WITH_NEW_PARENT = POM_WITH_PARENT
+            .replace("org.example", "org.acme")
+            .replace("old-parent", "new-parent")
+            .replace("1.0</version>", "2.0</version>");
+
+    @Test
+    void updateParentReplacesExistingChildren() throws DomTripException {
+        PomEditor editor = new PomEditor(Document.of(POM_WITH_PARENT));
+
+        assertTrue(editor.parent().updateParent(false, Coordinates.of("org.acme", "new-parent", "2.0")));
+
+        assertEquals(POM_WITH_NEW_PARENT, editor.toXml());
+    }
+
+    @Test
+    void setParentReplacesExistingChildren() throws DomTripException {
+        PomEditor editor = new PomEditor(Document.of(POM_WITH_PARENT));
+
+        editor.parent().setParent(Coordinates.of("org.acme", "new-parent", "2.0"));
+
+        assertEquals(POM_WITH_NEW_PARENT, editor.toXml());
+    }
 }

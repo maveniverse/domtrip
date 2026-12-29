@@ -3249,9 +3249,9 @@ public class PomEditor extends AbstractMavenEditor {
             if (parent == null) {
                 parent = insertMavenElement(root(), PARENT);
             }
-            insertMavenElement(parent, GROUP_ID, coordinates.groupId());
-            insertMavenElement(parent, ARTIFACT_ID, coordinates.artifactId());
-            insertMavenElement(parent, VERSION, coordinates.version());
+            updateOrCreateChildElement(parent, GROUP_ID, coordinates.groupId());
+            updateOrCreateChildElement(parent, ARTIFACT_ID, coordinates.artifactId());
+            updateOrCreateChildElement(parent, VERSION, coordinates.version());
         }
 
         /**
@@ -3271,12 +3271,12 @@ public class PomEditor extends AbstractMavenEditor {
             if (parent != null) {
                 if (coordinates.groupId() != null
                         && !coordinates.groupId().trim().isEmpty()) {
-                    insertMavenElement(parent, MavenPomElements.Elements.GROUP_ID, coordinates.groupId());
+                    updateOrCreateChildElement(parent, MavenPomElements.Elements.GROUP_ID, coordinates.groupId());
                 }
-                insertMavenElement(parent, MavenPomElements.Elements.ARTIFACT_ID, coordinates.artifactId());
+                updateOrCreateChildElement(parent, MavenPomElements.Elements.ARTIFACT_ID, coordinates.artifactId());
                 if (coordinates.version() != null
                         && !coordinates.version().trim().isEmpty()) {
-                    insertMavenElement(parent, MavenPomElements.Elements.VERSION, coordinates.version());
+                    updateOrCreateChildElement(parent, MavenPomElements.Elements.VERSION, coordinates.version());
                 }
                 return true;
             }

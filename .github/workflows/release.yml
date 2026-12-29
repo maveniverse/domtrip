@@ -87,7 +87,7 @@ jobs:
           patch=${BASH_REMATCH[3]}
 
           echo "Trying to find milestone $version"
-          milestone=$(gh milestone list --json number,title,state --jq --arg v "$version" 'map(select(.title == $v and .state == "OPEN"))[].number')
+          milestone=$(gh milestone list --json number,title,state --jq '.[] | select(.title == env.VERSION and .state == "OPEN") | .number')
           if [ ! -z "$milestone" ]; then
               echo "Found milestone $version, closing it"
               gh milestone edit $milestone --state closed
@@ -100,7 +100,7 @@ jobs:
           echo "Preparing development $next_version"
           echo "Trying to find milestone $next_version"
 
-          milestone=$(gh milestone list --json number,title,state --jq --arg v "$next_version" 'map(select(.title == $v and .state == "OPEN"))[].number')
+          milestone=$(NEXT_VERSION="$next_version" gh milestone list --json number,title,state --jq '.[] | select(.title == env.NEXT_VERSION and .state == "OPEN") | .number')
           if [ -z "$milestone" ]; then
             echo "Creating milestone $next_version"
             gh milestone create --title $next_version || echo "Milestone already exists, skipping"
